@@ -1,0 +1,67 @@
+.category-complete-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.complete-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(3rem, 8vw, 5rem);
+    color: var(--skye-pink);
+    text-shadow: 3px 3px 0 var(--white), 6px 6px 0 var(--skye-blue);
+    margin-bottom: 1rem;
+}
+
+.complete-message {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 3rem;
+    max-width: 500px;
+}
+
+.complete-buttons {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.button-replay,
+.button-home {
+    padding: 1.2rem 2.5rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+.button-replay {
+    background-color: var(--skye-blue);
+    color: var(--white);
+}
+
+.button-replay:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(76, 201, 240, 0.4);
+}
+
+.button-home {
+    background-color: var(--skye-pink);
+    color: var(--white);
+}
+
+.button-home:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(255, 133, 161, 0.4);
+}

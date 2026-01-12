@@ -1,0 +1,27 @@
+.star-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #FFF9E6;
+  padding: 0.5rem 1rem;
+  border-radius: 16px;
+  border: 1px solid #FFEBB3;
+  transition: transform 0.3s;
+}
+
+.star-counter:hover {
+  transform: scale(1.05);
+}
+
+.star-icon {
+  font-size: 1.4rem;
+  color: #FFD166;
+  filter: drop-shadow(0 2px 4px rgba(255, 209, 102, 0.4));
+}
+
+.star-count {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #B28E2E;
+}
