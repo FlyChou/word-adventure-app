@@ -6,13 +6,13 @@ import Star from './Star';
 import CategoryComplete from './CategoryComplete';
 import { useUser } from './UserContext';
 import { updateWordProgress, getWordsForReview } from './users';
+import DiscoverMore from './DiscoverMore';
 import './LearningGame.css';
 
 const shuffleArray = (array) => {
   return [...array].sort(() => Math.random() - 0.5);
 };
 
-// A function to get all items from all categories
 const getAllItems = () => {
     let allItems = [];
     for (const category in data) {
@@ -33,7 +33,7 @@ const LearningGame = () => {
         const allItems = getAllItems();
         const reviewItems = wordsForReview.map(reviewWord => {
             return allItems.find(item => item.name === reviewWord.word);
-        }).filter(item => item); // Filter out any not found
+        }).filter(item => item); 
         return shuffleArray(reviewItems);
       }
       return [];
@@ -52,23 +52,63 @@ const LearningGame = () => {
   const [voices, setVoices] = useState([]);
 
   useEffect(() => {
-    const handleVoicesChanged = () => {
-      setVoices(window.speechSynthesis.getVoices());
-    };
-    window.speechSynthesis.onvoiceschanged = handleVoicesChanged;
-    handleVoicesChanged(); // Initial load
+    const getVoices = () => {
+        const availableVoices = window.speechSynthesis.getVoices();
+        if (availableVoices.length > 0) {
+            setVoices(availableVoices);
+        }
+    }
+    
+    getVoices();
+    window.speechSynthesis.onvoiceschanged = getVoices;
+
+    return () => {
+        window.speechSynthesis.onvoiceschanged = null;
+    }
   }, []);
 
   const speak = (text) => {
-    if (voices.length === 0) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    const femaleVoice = voices.find(
-      (voice) => voice.lang.startsWith('en') && voice.name.includes('Female')
-    );
-    utterance.voice = femaleVoice || voices.find((voice) => voice.lang.startsWith('en'));
-    utterance.pitch = 1.2;
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
+    try {
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      
+      if (voices.length > 0) {
+        const preferredVoices = [
+            'Google UK English Female',
+            'Samantha',
+            'Google US English',
+            'Microsoft Zira Desktop - English (United States)'
+        ];
+
+        let selectedVoice = null;
+        for (const name of preferredVoices) {
+            const foundVoice = voices.find(v => v.name === name && v.lang.startsWith('en'));
+            if (foundVoice) {
+                selectedVoice = foundVoice;
+                break;
+            }
+        }
+
+        if (!selectedVoice) {
+            selectedVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Female'));
+        }
+        if (!selectedVoice) {
+            selectedVoice = voices.find(v => v.lang.startsWith('en'));
+        }
+        
+        if (selectedVoice) {
+          utterance.voice = selectedVoice;
+        }
+      }
+
+      utterance.pitch = 1.1;
+      utterance.rate = 0.95;
+
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      console.error("Speech synthesis failed.", e);
+    }
   };
 
   const currentQuestion = useMemo(() => {
@@ -77,8 +117,8 @@ const LearningGame = () => {
     }
 
     const correctAnswer = shuffledItems[currentIndex];
-    
-    const allPossibleItems = (category === 'review') 
+
+    const allPossibleItems = (category === 'review')
         ? getAllItems()
         : (data[category] || []);
 
@@ -196,6 +236,11 @@ const LearningGame = () => {
           );
         })}
       </div>
+      <DiscoverMore
+        category={category}
+        currentItemName={currentQuestion.correctAnswer.name}
+        onItemClick={speak}
+      />
     </div>
   );
 };
